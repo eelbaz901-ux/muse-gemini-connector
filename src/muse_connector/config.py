@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     gemini_api_key: str = ""
     openrouter_api_key: str = ""
+    # Hugging Face token used for the background-removal segmenter and state snapshots.
+    hf_token: str = ""
     ollama_base_url: str = ""
 
     # Subscription backends (self-hosted only).
