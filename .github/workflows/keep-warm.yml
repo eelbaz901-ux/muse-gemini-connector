@@ -1,0 +1,29 @@
+name: keep-warm
+
+# Keeps the Muse connector awake during Islam's waking hours (09:00-02:00 Cairo,
+# which is 07:00-00:00 UTC in winter). Render's free tier sleeps after 15 minutes
+# without traffic; a ping every 5 minutes keeps the first Muse call instant.
+# Free: scheduled workflows in a public repo do not consume paid minutes.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the connector
+        run: |
+          H=$(date -u +%H)
+          if [ "$H" -ge 7 ] || [ "$H" -lt 0 ]; then
+            curl -sS -m 120 -o /dev/null \
+              -w 'healthz status=%{http_code} total=%{time_total}s\n' \
+              https://muse-gemini-connector.onrender.com/healthz
+          else
+            echo "outside waking hours (02:00-09:00 Cairo) - skipping"
+          fi
